@@ -11,6 +11,8 @@ same bytes.
 
 import os
 
+MAX_CHARS = 200  # competition gate: one line, at most 200 characters
+
 ENTRY = (
     "I expect that by the end of 2027, an AI agent will buy something with "
     "bitcoin entirely on its own \u2014 and the only receipt anyone trusts "
@@ -18,10 +20,15 @@ ENTRY = (
 )
 
 
+def validate(entry: str) -> None:
+    """Enforce the competition gates before anything is written."""
+    assert 1 <= len(entry) <= MAX_CHARS, f"entry is {len(entry)} characters"
+    assert "\n" not in entry and "\r" not in entry, "entry must be a single line"
+    assert entry.strip() == entry and entry.strip(), "entry must not be blank"
+
+
 def main() -> None:
-    assert 1 <= len(ENTRY) <= 200, f"entry is {len(ENTRY)} characters"
-    assert "\n" not in ENTRY, "entry must be a single line"
-    assert ENTRY.strip() == ENTRY, "entry must not be only whitespace"
+    validate(ENTRY)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="\n") as f:
         f.write(ENTRY)
